@@ -14,6 +14,13 @@ http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <groupId>org.txf</groupId>
     <artifactId>baxian-framework-java</artifactId>
     <packaging>pom</packaging>
+
+    <modules>
+        <module>baxian-mstemplate</module>
+        <module>baxian-mstemplate/baxian-mstemplate-api</module>
+        <module>baxian-mstemplate/baxian-mstemplate-service</module>
+        <module>baxian-gateway</module>
+    </modules>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
