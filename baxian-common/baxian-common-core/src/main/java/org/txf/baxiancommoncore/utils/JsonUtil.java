@@ -2,16 +2,17 @@ package org.txf.baxiancommoncore.utils;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
 import org.txf.baxiancommoncore.exception.JsonConvertException;
 
 import java.text.SimpleDateFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 public class JsonUtil {
@@ -38,8 +39,8 @@ public class JsonUtil {
 
     /**
      * 将对象转换为Json字符串
-     * @param obj   要转换的对象
-     * @return      返回对象转换后的Json字符串, 不允许为null
+     * @param obj   要转换的对象，不允许为null
+     * @return      返回对象转换后的Json字符串
      * @param <T>   转化的对象的类型
      * @throws JsonConvertException 当对象为 null 或 JSON 序列化失败时抛出
      */
@@ -61,8 +62,8 @@ public class JsonUtil {
 
     /**
      * 将对象转换为Json字符串，美化版本
-     * @param obj   要转换的对象
-     * @return      返回对象转换后的Json字符串, 不允许为null
+     * @param obj   要转换的对象, 不允许为null
+     * @return      返回对象转换后的Json字符串
      * @param <T>   转化的对象的类型
      * @throws JsonConvertException 当对象为 null 或 JSON 序列化失败时抛出
      */
@@ -76,22 +77,22 @@ public class JsonUtil {
         try {
             return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(obj);
         } catch (JsonProcessingException e) {
-            log.warn("Object Parse to String Fail!");
-            throw new JsonConvertException("Object Parse to String Fail!", e);
+            log.warn("Object Parse to String(Pretty) Fail!");
+            throw new JsonConvertException("Object Parse to String(Pretty) Fail!", e);
         }
     }
 
     /**
      * 把Json格式字符串转换为对象
-     * @param jsonStr   Json格式字符串，不允许为null
-     * @param clazz     目标类型Class对象
+     * @param jsonStr   Json格式字符串，不允许为null，长度为不能为0
+     * @param clazz     目标类型Class对象，不允许为null
      * @return          返回目标类型的对象
      * @param <T>       目标类型
      * @throws JsonConvertException 当字符串为null或者长度为0，或者clazz参数为null，或者字符串转换为对象失败的时候抛出
      */
     public static <T> T strToObj(String jsonStr, Class<T> clazz) {
         if (jsonStr == null || clazz == null || jsonStr.length() == 0) {
-            throw new JsonConvertException("jsonToObj fail, param error.");
+            throw new JsonConvertException("strToObj fail, param error.");
         }
         try {
             return clazz.equals(String.class) ? (T)jsonStr :  objectMapper.readValue(jsonStr, clazz);
@@ -100,4 +101,68 @@ public class JsonUtil {
             throw new JsonConvertException("String Parse to Object Fail!", e);
         }
     }
+
+    /**
+     * 把Json格式字符串转换为Map对象
+     * @param jsonStr   Json格式字符串，不允许为null，长度为不能为0
+     * @param clazz     Map中Value元素类型的class对象，不允许为null
+     * @return          返回生成的Map
+     * @param <T>       Map中Value的元素类型
+     * @throws JsonConvertException 当字符串为null或者长度为0，或者clazz参数为null，或者字符串转换为Map失败的时候抛出
+     */
+    public static <T> Map<String, T> strToMap(String jsonStr, Class<T> clazz) {
+        if (jsonStr == null || clazz == null || jsonStr.length() == 0) {
+            throw new JsonConvertException("strToMap fail, param error.");
+        }
+        try {
+            JavaType javaType = objectMapper.getTypeFactory().constructParametricType(LinkedHashMap.class, String.class, clazz);
+            return objectMapper.readValue(jsonStr, javaType);
+        } catch (JsonProcessingException e) {
+            log.warn("String Parse to Map Fail!");
+            throw new JsonConvertException("String Parse to Map Fail!", e);
+        }
+    }
+
+    /**
+     * 把Json格式字符串转换为List对象
+     * @param jsonStr   Json格式字符串，不允许为null
+     * @param clazz     List中元素类型的class对象，不允许为null
+     * @return          返回生成的List类型的对象
+     * @param <T>       List中元素类型, 比如: Integer类型
+     * @throws JsonConvertException 当字符串为null或者长度为0，或者clazz参数为null，或者字符串转换为List失败的时候抛出
+     */
+    public static <T> List<T> strToList(String jsonStr, Class<T> clazz) {
+        if (jsonStr == null || clazz == null || jsonStr.length() == 0) {
+            throw new JsonConvertException("strToList fail, param error.");
+        }
+        try {
+            JavaType javaType = objectMapper.getTypeFactory().constructParametricType(List.class, clazz);
+            return objectMapper.readValue(jsonStr, javaType);
+        } catch (JsonProcessingException e) {
+            log.warn("String Parse to List Fail!");
+            throw new JsonConvertException("String Parse to List Fail!", e);
+        }
+    }
+
+    /**
+     * 将字符串转换为对象
+     * @param jsonStr   Json格式字符串,不允许为null，长度为不能为0
+     * @param typeReference TypeReference<T>对象, 不允许为null
+     * @return          返回转换后的对象
+     * @param <T>       目标类型
+     * @throws JsonConvertException 当字符串为null或者长度为0，或者clazz参数为null，或者字符串转换为对象失败的时候抛出
+     */
+    public static <T> T strToObj(String jsonStr, TypeReference<T> typeReference) {
+        if (jsonStr == null || typeReference == null || jsonStr.length() == 0) {
+            throw new JsonConvertException("strToObj fail, param error.");
+        }
+        try {
+            return objectMapper.readValue(jsonStr, typeReference);
+        } catch (JsonProcessingException e) {
+            log.warn("String Parse to Object Fail!");
+            throw new JsonConvertException("String Parse to Object Fail!", e);
+        }
+    }
 }
+
+
