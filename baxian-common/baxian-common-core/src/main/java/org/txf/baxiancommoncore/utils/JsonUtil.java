@@ -91,6 +91,7 @@ public class JsonUtil {
      * @throws JsonConvertException 当字符串为null或者长度为0，或者clazz参数为null，或者字符串转换为对象失败的时候抛出
      */
     public static <T> T strToObj(String jsonStr, Class<T> clazz) {
+        // TODO 字符串的工具类判断空的方法待开发
         if (jsonStr == null || clazz == null || jsonStr.length() == 0) {
             throw new JsonConvertException("strToObj fail, param error.");
         }
