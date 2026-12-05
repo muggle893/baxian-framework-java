@@ -17,7 +17,7 @@ public class BeanCopyUtil {
      * @param <S>   源类型
      * @param <T>   目标类型
      */
-    public static <S, T>  List<T> beanCopyList(List<S> srcList, Supplier<T> supplier) {
+    public static <S, T>  List<T> copyListProperties(List<S> srcList, Supplier<T> supplier) {
         if (srcList == null  || supplier == null) {
             return null;
         }

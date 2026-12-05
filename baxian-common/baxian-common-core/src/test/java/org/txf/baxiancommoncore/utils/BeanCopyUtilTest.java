@@ -28,7 +28,7 @@ class BeanCopyUtilTest {
     @Test
     void beanCopyList() {
         List<SrcStudent> srcStudentList = Arrays.asList(new SrcStudent("张三"), new SrcStudent("李四"));
-        List<TarStudent> tarStudents = BeanCopyUtil.beanCopyList(srcStudentList, TarStudent::new);
+        List<TarStudent> tarStudents = BeanCopyUtil.copyListProperties(srcStudentList, TarStudent::new);
         System.out.println(tarStudents);
 
     }

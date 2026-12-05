@@ -5,11 +5,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.extern.slf4j.Slf4j;
 import org.txf.baxiancommoncore.exception.JsonConvertException;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,16 +25,32 @@ public class JsonUtil {
     private static ObjectMapper objectMapper;
 
     static {
+        // 创建 JavaTimeModule
+        JavaTimeModule javaTimeModule = new JavaTimeModule();
+
+        // 定义时间格式
+        DateTimeFormatter dateTimeFormatter =
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        // LocalDateTime
+        javaTimeModule.addSerializer(
+                LocalDateTime.class,
+                new LocalDateTimeSerializer(dateTimeFormatter)
+        );
+        javaTimeModule.addDeserializer(
+                LocalDateTime.class,
+                new LocalDateTimeDeserializer(dateTimeFormatter)
+        );
         // 初始化
         objectMapper =
                 JsonMapper.builder().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                         .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
                         .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
                         .configure(DeserializationFeature.FAIL_ON_INVALID_SUBTYPE, false)
-                        .configure(SerializationFeature.WRITE_DATE_KEYS_AS_TIMESTAMPS,
-                                false)
-                        .configure(MapperFeature.USE_ANNOTATIONS, false)
-                        .addModule(new JavaTimeModule())
+                        .configure(SerializationFeature.WRITE_DATE_KEYS_AS_TIMESTAMPS, false)
+                        .configure(MapperFeature.USE_ANNOTATIONS, true)
+                        .addModule(javaTimeModule)
+                        .addModule(new SimpleModule())
                         .defaultDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"))
                         // todo: 时间格式等等常量需要定义，不然这些常量不知道是啥含义
                         .serializationInclusion(JsonInclude.Include.NON_NULL)
