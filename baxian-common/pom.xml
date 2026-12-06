@@ -13,6 +13,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>baxian-common-core</module>
+        <module>baxian-common-domain</module>
     </modules>
 
     <properties>
