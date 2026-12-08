@@ -90,6 +90,11 @@ public enum ResultCode {
      */
     SERVICE_NOT_FOUND (404000, "服务未找到"),
 
+    /**
+     * url未找到！
+     */
+    URL_NOT_FOUND(404001, "url未找到"),
+
     //405
     /**
      * 请求⽅法不⽀持！
