@@ -1,6 +1,5 @@
 package org.txf.baxiancommoncore.utils;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.*;
@@ -53,7 +52,7 @@ public class JsonUtil {
                         .addModule(new SimpleModule())
                         .defaultDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"))
                         // todo: 时间格式等等常量需要定义，不然这些常量不知道是啥含义
-                        .serializationInclusion(JsonInclude.Include.NON_NULL)
+//                        .serializationInclusion(JsonInclude.Include.NON_NULL)
                         .build();
     }
 

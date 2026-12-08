@@ -12,8 +12,9 @@ import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.web.reactive.resource.NoResourceFoundException;
 import org.springframework.web.server.ServerWebExchange;
 import org.txf.baxiancommoncore.utils.JsonUtil;
-import org.txf.baxiancommondomain.R;
-import org.txf.baxiancommondomain.ResultCode;
+import org.txf.baxiancommondomain.domain.R;
+import org.txf.baxiancommondomain.contants.ResultCode;
+import org.txf.baxiancommondomain.exception.ServiceException;
 import reactor.core.publisher.Mono;
 
 @Order(-1)
@@ -40,6 +41,9 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
         if (ex instanceof NoResourceFoundException) {
             retCode = ResultCode.SERVICE_NOT_FOUND.getCode();
             retMsg = ResultCode.SERVICE_NOT_FOUND.getMsg();
+        } else if (ex instanceof ServiceException) {
+            retMsg = ex.getMessage();
+            retCode = ((ServiceException) ex).getCode();
         }
 
         //按照统⼀状态码的特点，前三位是http状态码。从中截取http状态码

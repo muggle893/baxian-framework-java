@@ -2,6 +2,8 @@ package org.txf.baxiangateway.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.txf.baxiancommondomain.contants.ResultCode;
+import org.txf.baxiancommondomain.exception.ServiceException;
 
 @RestController
 public class TestController {
@@ -14,5 +16,11 @@ public class TestController {
     @RequestMapping("/test2")
     public String test2() {
         return "hhh";
+    }
+
+    // 测试ServiceException
+    @RequestMapping("/test3")
+    public void test3() {
+        throw new ServiceException(ResultCode.INVALID_PARA);
     }
 }

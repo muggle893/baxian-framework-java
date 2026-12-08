@@ -8,8 +8,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import org.txf.baxiancommondomain.R;
-import org.txf.baxiancommondomain.ResultCode;
+import org.txf.baxiancommondomain.contants.ResultCode;
+import org.txf.baxiancommondomain.domain.R;
+import org.txf.baxiancommondomain.exception.ServiceException;
 
 /**
  * 全局异常处理器
@@ -118,5 +119,22 @@ public class GlobalExceptionHandler {
         log.error("请求地址'{}',发⽣异常.", requestURI, e);
         setResponseCode(response, ResultCode.ERROR.getCode());
         return R.fail(ResultCode.ERROR.getCode(), ResultCode.ERROR.getMsg());
+    }
+
+
+    /**
+     * 业务异常
+     *
+     * @param e 异常信息
+     * @param request 请求
+     * @param response 响应
+     * @return 业务异常结果
+     */
+    @ExceptionHandler(ServiceException.class)
+    public R<?> handleServiceException(ServiceException e, HttpServletRequest request,
+                                       HttpServletResponse response) {
+        log.error("请求地址：{}，发生异常.", request.getRequestURI(), e);
+        setResponseCode(response, e.getCode());
+        return R.fail(e.getCode(), e.getMessage());
     }
 }
