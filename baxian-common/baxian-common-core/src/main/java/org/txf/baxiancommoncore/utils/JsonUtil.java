@@ -6,12 +6,15 @@ import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.extern.slf4j.Slf4j;
 import org.txf.baxiancommoncore.exception.JsonConvertException;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
@@ -40,6 +43,23 @@ public class JsonUtil {
                 LocalDateTime.class,
                 new LocalDateTimeDeserializer(dateTimeFormatter)
         );
+
+        // 定义日期格式
+        DateTimeFormatter dateFormatter =
+                DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        javaTimeModule.addSerializer(LocalDate.class,
+                new LocalDateSerializer(dateFormatter));
+        javaTimeModule.addDeserializer(LocalDate.class,
+                new LocalDateDeserializer(dateFormatter));
+
+        // 定义时间格式
+        DateTimeFormatter timeFormatter =
+                DateTimeFormatter.ofPattern("HH:mm:ss");
+        javaTimeModule.addSerializer(LocalDate.class,
+                new LocalDateSerializer(timeFormatter));
+        javaTimeModule.addDeserializer(LocalDate.class,
+                new LocalDateDeserializer(timeFormatter));
+
         // 初始化
         objectMapper =
                 JsonMapper.builder().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)

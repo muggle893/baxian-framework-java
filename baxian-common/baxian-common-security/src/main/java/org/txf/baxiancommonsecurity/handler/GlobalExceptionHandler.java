@@ -2,8 +2,12 @@ package org.txf.baxiancommonsecurity.handler;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -11,6 +15,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.txf.baxiancommondomain.contants.ResultCode;
 import org.txf.baxiancommondomain.domain.R;
 import org.txf.baxiancommondomain.exception.ServiceException;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 全局异常处理器
@@ -136,5 +143,41 @@ public class GlobalExceptionHandler {
         log.error("请求地址：{}，发生异常.", request.getRequestURI(), e);
         setResponseCode(response, e.getCode());
         return R.fail(e.getCode(), e.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public R<?> handleMethodArgumentNotValidException(MethodArgumentNotValidException e,
+                                                      HttpServletRequest request,
+                                                      HttpServletResponse response) {
+        // 打印日志
+        log.error("请求地址：{}，方法参数无效.", request.getRequestURI(), e);
+        // 处理一下异常信息
+        // 设置统一的数据格式
+        String errorMsg = joinMessage(e);
+        setResponseCode(response, ResultCode.INVALID_PARA.getCode());
+        return R.fail(ResultCode.INVALID_PARA.getCode(), errorMsg);
+    }
+
+    private String joinMessage(MethodArgumentNotValidException e) {
+        List<ObjectError> allErrors = e.getAllErrors();
+        if (CollectionUtils.isEmpty(allErrors)) {
+            return "";
+        }
+        return allErrors.stream()
+                .map(ObjectError::getDefaultMessage)
+                .collect(Collectors.joining(","));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public R<?> handleConstraintViolationException(ConstraintViolationException e,
+                                                   HttpServletRequest request,
+                                                   HttpServletResponse response) {
+        // 打印日志
+        log.error("请求地址：{}，方法参数无效.", request.getRequestURI(), e);
+        // 处理一下异常信息
+        // 设置统一的数据格式
+        String errorMsg = e.getMessage();
+        setResponseCode(response, ResultCode.INVALID_PARA.getCode());
+        return R.fail(ResultCode.INVALID_PARA.getCode(), errorMsg);
     }
 }
