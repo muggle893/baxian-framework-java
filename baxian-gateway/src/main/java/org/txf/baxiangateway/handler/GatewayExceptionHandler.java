@@ -13,7 +13,7 @@ import org.springframework.web.reactive.resource.NoResourceFoundException;
 import org.springframework.web.server.ServerWebExchange;
 import org.txf.baxiancommoncore.utils.JsonUtil;
 import org.txf.baxiancommondomain.domain.R;
-import org.txf.baxiancommondomain.contants.ResultCode;
+import org.txf.baxiancommondomain.domain.ResultCode;
 import org.txf.baxiancommondomain.exception.ServiceException;
 import reactor.core.publisher.Mono;
 

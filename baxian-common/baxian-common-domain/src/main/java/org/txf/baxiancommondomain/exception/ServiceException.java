@@ -2,7 +2,7 @@ package org.txf.baxiancommondomain.exception;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.txf.baxiancommondomain.contants.ResultCode;
+import org.txf.baxiancommondomain.domain.ResultCode;
 
 @Getter
 @Setter

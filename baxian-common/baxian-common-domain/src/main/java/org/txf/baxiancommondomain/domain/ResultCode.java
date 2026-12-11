@@ -1,4 +1,4 @@
-package org.txf.baxiancommondomain.contants;
+package org.txf.baxiancommondomain.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
