@@ -15,6 +15,7 @@
         <module>baxian-common-core</module>
         <module>baxian-common-domain</module>
         <module>baxian-common-security</module>
+        <module>baxian-common-redis</module>
     </modules>
 
     <properties>
