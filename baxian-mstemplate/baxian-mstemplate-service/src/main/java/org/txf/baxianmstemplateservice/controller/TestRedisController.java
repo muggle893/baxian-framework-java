@@ -8,10 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.txf.baxiancommonredis.service.RedisService;
 import org.txf.baxianmstemplateservice.bean.User;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 @RestController()
@@ -139,5 +136,111 @@ public class TestRedisController {
     @RequestMapping("/list/del5")
     public void testListDel5() {
         redisService.removeForAllList("list:user:l1");
+    }
+
+    // ****************************测试set的操作**********************************************
+    // 添加多个元素到set中
+    @RequestMapping("/set/add")
+    public void testSetAdd() {
+        User u1 = new User("zhangsan", 18);
+        User u2 = new User("lisi", 22);
+        redisService.addMember("set:user:s1", u1, u2);
+    }
+
+    // 从set删除多个元素
+    @RequestMapping("/set/del")
+    public void testSetDel() {
+        User u1 = new User("zhangsan", 18);
+        User u2 = new User("lisi", 22);
+        redisService.deleteMember("set:user:s1", u1, u2);
+    }
+
+    // 获取set的全部元素
+    @RequestMapping("/set/get")
+    public void testSetGetall() {
+        Set<User> cacheSet = redisService.getCacheSet("set:user:s1", new TypeReference<Set<User>>() {
+        });
+        log.info("cacheSet: {}", cacheSet);
+    }
+
+    // ****************************测试zset的操作**********************************************
+    // 测试zset的add操作
+    @RequestMapping("/zset/add")
+    public void testZsetAdd() {
+        redisService.addMemberZSet("zset:user:z1", new User("zhangsan", 18), 100);
+        redisService.addMemberZSet("zset:user:z1", new User("lisi", 22), 99);
+    }
+
+    // 测试zset删除一个元素
+    @RequestMapping("/zset/del")
+    public void testZsetDel() {
+        redisService.delMemberZSet("zset:user:z1", new User("zhangsan", 18));
+    }
+
+    // 测试zset按照排序分值删除
+    @RequestMapping("/zset/del2")
+    public void testZsetDelByScore() {
+        redisService.removeZSetByScore("zset:user:z1", 99, 101);
+    }
+
+    // 测试zset获取所有元素
+    @RequestMapping("/zset/get")
+    public void testZsetGetall() {
+        Set<User> cacheZSet = redisService.getCacheZSet("zset:user:z1", new TypeReference<LinkedHashSet<User>>() {
+        });
+        log.info("cacheZSet: {}", cacheZSet);
+    }
+
+    // 测试zset获取所有元素，根据分数降序
+    @RequestMapping("/zset/get2")
+    public void testZsetGetall2() {
+        Set<User> cacheZSetDesc = redisService.getCacheZSetDesc("zset:user:z1", new TypeReference<LinkedHashSet<User>>() {
+        });
+        log.info("cacheZSetDesc: {}", cacheZSetDesc);
+    }
+
+    // ****************************测试hash的操作**********************************************
+    @RequestMapping("/hash/add")
+    public void testHashAdd() {
+        Map<String, String> map = new HashMap<>();
+        map.put("1001", "zhangsan");
+        map.put("1002", "lisi");
+        map.put("1003", "wangwu");
+        redisService.setCacheMap("hash:user:h1", map);
+    }
+
+    // 测试添加一个field-value
+    @RequestMapping("/hash/add2")
+    public void testHashAdd2() {
+        redisService.setCacheMapValue("hash:user:h1", "1001", "abc");
+    }
+
+    // 删除hash表中的某一个field
+    @RequestMapping("/hash/del")
+    public void testHashDel() {
+        redisService.deleteCacheMapValue("hash:user:h1", "1001");
+    }
+
+    // 获取hash表的全部元素
+    @RequestMapping("/hash/get")
+    public void testHashGetAll() {
+        Map<String, String> cacheMap = redisService.getCacheMap("hash:user:h1", new TypeReference<Map<String, String>>() {
+        });
+        log.info("cacheMap: {}", cacheMap);
+    }
+
+    // 获取hash表的单个元素
+    @RequestMapping("/hash/get2")
+    public void testHashGet2() {
+        Object cacheMapValue = redisService.getCacheMapValue("hash:user:h1", "1001");
+        log.info("cacheMapValue: {}", cacheMapValue);
+    }
+
+    // 获取hash表的多个元素
+    @RequestMapping("/hash/get3")
+    public void testHashGet3() {
+        List<String> multiCacheMapValue = redisService.getMultiCacheMapValue("hash:user:h1", List.of("1002", "1003"), new TypeReference<List<String>>() {
+        });
+        log.info("multiCacheMapValue: {}", multiCacheMapValue);
     }
 }
