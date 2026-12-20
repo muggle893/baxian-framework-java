@@ -18,6 +18,91 @@ public class RedisService {
     @Autowired
     private RedisTemplate redisTemplate;
 
+    //************************ 基本操作 ***************************
+    /**
+     * 设置有效时间 (时间单位默认秒)
+     *
+     * @param key Redis键
+     * @param timeout 超时时间
+     * @return true=设置成功；false=设置失败
+     */
+    public boolean expire(final String key, final long timeout) {
+        return expire(key, timeout, TimeUnit.SECONDS);
+    }
+
+    /**
+     * 设置有效时间 （可指定时间单位）
+     *
+     * @param key Redis键
+     * @param timeout 超时时间
+     * @param unit 时间单位
+     * @return true=设置成功；false=设置失败
+     */
+    public boolean expire(final String key, final long timeout, final
+    TimeUnit unit) {
+        return redisTemplate.expire(key, timeout, unit);
+    }
+
+    /**
+     * 获取有效时间
+     *
+     * @param key Redis键
+     * @return 有效时间
+     */
+    public long getExpire(final String key) {
+        return redisTemplate.getExpire(key);
+    }
+
+    /**
+     * 判断 key是否存在
+     *
+     * @param key 键
+     * @return true=存在；false=不存在
+     */
+    public Boolean hasKey(String key) {
+        return redisTemplate.hasKey(key);
+    }
+
+    /**
+     * 根据提供的键模式查找 Redis 中匹配的键
+     *
+     * @param pattern 要查找的键的模式
+     * @return 键列表
+     */
+    public Collection<String> keys(final String pattern) {
+        return redisTemplate.keys(pattern);
+    }
+
+    /**
+     * 重命名key
+     *
+     * @param oldKey 原来key
+     * @param newKey 新key
+     */
+    public void renameKey(String oldKey, String newKey) {
+        redisTemplate.rename(oldKey, newKey);
+    }
+
+    /**
+     * 删除单个数据
+     *
+     * @param key 缓存的键值
+     * @return 是否成功 true=删除成功；false=删除失败
+     */
+    public boolean deleteObject(final String key) {
+        return redisTemplate.delete(key);
+    }
+
+    /**
+     * 删除多个数据
+     *
+     * @param collection 多个数据对应的缓存的键值
+     * @return 是否删除了对象 true=删除成功；false=删除失败
+     */
+    public boolean deleteObject(final Collection collection) {
+        return redisTemplate.delete(collection) > 0;
+    }
+
 
     //************************ 操作String类型 ***************************
     /**
@@ -58,6 +143,18 @@ public class RedisService {
             value, final Long timeout, final TimeUnit timeUnit) {
         return redisTemplate.opsForValue().setIfAbsent(key, value, timeout,
                 timeUnit);
+    }
+
+    /**
+     * 缓存String数据，如果该键不存在则存储，若已存在则不存储。
+     *
+     * @param key 缓存的键值
+     * @param value 缓存的值
+     * @param <T> 对象类型
+     * @return 是否缓存了对象 如果key已经存在，则返回false，否则返回true
+     */
+    public <T> Boolean setCacheObjectIfAbsent(final String key, final T value) {
+        return redisTemplate.opsForValue().setIfAbsent(key, value);
     }
 
     /**
@@ -173,7 +270,7 @@ public class RedisService {
      * @param key key
      */
     public void removeForAllList(final String key) {
-        redisTemplate.opsForList().trim(key, -1, 0);
+        redisTemplate.opsForList().trim(key, 1, 0);
     }
     /**
      * 修改指定下标数据

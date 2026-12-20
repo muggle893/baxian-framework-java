@@ -9,8 +9,11 @@ import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
+import org.redisson.spring.starter.RedissonAutoConfigurationV2;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
@@ -23,10 +26,13 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
-@AutoConfiguration(before = RedisAutoConfiguration.class)
+@AutoConfiguration(before = {RedisAutoConfiguration.class
+                            ,RedissonAutoConfigurationV2 .class})
 public class RedisConfig {
+
     @Bean
     @ConditionalOnMissingBean(name = "redisTemplate")
     public RedisTemplate<String, Object> redisTemplate(
@@ -86,10 +92,15 @@ public class RedisConfig {
         // 定义时间格式
         DateTimeFormatter timeFormatter =
                 DateTimeFormatter.ofPattern("HH:mm:ss");
-        javaTimeModule.addSerializer(LocalDate.class,
-                new LocalDateSerializer(timeFormatter));
-        javaTimeModule.addDeserializer(LocalDate.class,
-                new LocalDateDeserializer(timeFormatter));
+        javaTimeModule.addSerializer(
+                LocalTime.class,
+                new LocalTimeSerializer(timeFormatter)
+        );
+
+        javaTimeModule.addDeserializer(
+                LocalTime.class,
+                new LocalTimeDeserializer(timeFormatter)
+        );
 
         // 初始化
         ObjectMapper objectMapper =
@@ -107,4 +118,5 @@ public class RedisConfig {
                         .build();
         return new GenericJackson2JsonRedisSerializer(objectMapper);
     }
+
 }
