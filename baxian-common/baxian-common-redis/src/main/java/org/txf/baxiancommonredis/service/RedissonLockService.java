@@ -8,7 +8,7 @@ import org.redisson.api.RedissonClient;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 分布式锁
+ * 分布式锁类
  */
 @Slf4j
 @RequiredArgsConstructor

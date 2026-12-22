@@ -29,6 +29,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * redis配置类
+ */
 @AutoConfiguration(before = {RedisAutoConfiguration.class
                             ,RedissonAutoConfigurationV2 .class})
 public class RedisConfig {

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 @Slf4j
-public class BeanCopyUtil {
+public class BeanCopyUtil extends BeanUtils {
     /**
      * 把源List中的Bean，拷贝到一个新的List中
      * @param srcList   源List, 不允许为null

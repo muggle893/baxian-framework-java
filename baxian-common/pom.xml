@@ -16,6 +16,8 @@
         <module>baxian-common-domain</module>
         <module>baxian-common-security</module>
         <module>baxian-common-redis</module>
+        <module>baxian-common-cache</module>
+        <module>baxian-common-rabbitmq</module>
     </modules>
 
     <properties>

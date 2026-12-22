@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/baxian-common/baxian-common-cache/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-common/baxian-common-core/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-common/baxian-common-domain/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/baxian-common/baxian-common-rabbitmq/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-common/baxian-common-redis/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-common/baxian-common-security/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-common/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-common/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/baxian-file/baxian-file-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/baxian-file/baxian-file-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/baxian-file/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/baxian-file/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-gateway/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-mstemplate/baxian-mstemplate-api/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/baxian-mstemplate/baxian-mstemplate-service/src/main/java" charset="UTF-8" />

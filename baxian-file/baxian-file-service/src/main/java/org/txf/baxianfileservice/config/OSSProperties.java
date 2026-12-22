@@ -1,0 +1,93 @@
+package org.txf.baxianfileservice.config;
+
+import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * 阿⾥云OSS 配置信息，从nacos读取
+ */
+@Slf4j
+@Data
+@Configuration
+@RefreshScope
+@ConfigurationProperties(prefix = "oss")
+@ConditionalOnProperty(value = "storage.type", havingValue = "oss")
+public class OSSProperties {
+
+    /**
+     * oss是否内⽹上传
+     */
+    private Boolean internal;
+
+    /**
+     * oss的endpoint
+     */
+    private String endpoint;
+
+    /**
+     * oss的endpoint的内部地址
+     */
+    private String intEndpoint;
+
+    /**
+     * 地域的代码
+     */
+    private String region;
+
+    /**
+     * ak
+     */
+    private String accessKeyId;
+
+    /**
+     * sk
+     */
+    private String accessKeySecret;
+
+    /**
+     *存储桶
+     */
+    private String bucketName;
+
+    /**
+     * 路径前缀，加在 endPoint 之后
+     */
+    private String pathPrefix;
+
+    /**
+     * 签名过期时间, 单位为秒
+     */
+    private Long expire;
+
+    /**
+     * 上传的文件的最小值，单位为字节
+     */
+    private Long minLen;
+
+    /**
+     * 上传的文件的最大值，单位为字节
+     */
+    private Long maxLen;
+
+    /**
+     * 获取访问URL
+     *
+     * @return url信息
+     */
+    public String getBaseUrl() {
+        return "https://" + bucketName + "." + endpoint + "/";
+    }
+
+    /**
+     * 获取内部访问URL
+     *
+     * @return 内部访问URL
+     */
+    public String getInternalBaseUrl() {
+        return "http://" + bucketName + "." + intEndpoint + "/";
+    }
+}

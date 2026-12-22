@@ -243,4 +243,88 @@ public class TestRedisController {
         });
         log.info("multiCacheMapValue: {}", multiCacheMapValue);
     }
+
+    /***************************测试redis基本操作*********************************/
+    @RequestMapping("/base/data")
+    public void prepareBaseData() {
+        redisService.setCacheObject("key1", "value1");
+        redisService.setCacheObject("key2", "value2");
+        redisService.setCacheObject("key3", "value3");
+    }
+
+    // 测试key的过期时间
+    @RequestMapping("/base/exp1")
+    public void testKeyExpire() {
+        // 设置过期时间单位为秒
+        redisService.expire("key1", 3600);
+        // 设置过期时间单位为分钟
+        redisService.expire("key2", 120, TimeUnit.MINUTES);
+    }
+
+    // 获取key的过期时间
+    @RequestMapping("/base/exp2")
+    public void testGetExpire() {
+        long times = redisService.getExpire("key1");
+        log.info("times: {}", times);
+    }
+
+    // 获取对应模式的key，这个模式要了解一下
+    @RequestMapping("/base/keys")
+    public void testGetKey() {
+        String pattern = "key*";
+        Collection<String> keys = redisService.keys(pattern);
+        keys.forEach(System.out::println);
+    }
+
+    // 测试key是否存在
+    @RequestMapping("/base/hsk")
+    public void testKeyExist() {
+        Boolean key1 = redisService.hasKey("key1");
+        System.out.println(key1);
+    }
+
+    // 测试重命名
+    @RequestMapping("/base/rename")
+    public void testKeyRename() {
+        redisService.renameKey("key3", "key3rename");
+    }
+
+    // 测试删除单个key和多个key
+    @RequestMapping("/base/delk")
+    public void testKeyDel() {
+        redisService.deleteObject("key1");
+    }
+
+    @RequestMapping("/base/delk2")
+    public void testKeyDel2() {
+        List<String> keys = List.of("key2", "key3");
+        boolean b = redisService.deleteObject(keys);
+        System.out.println(b);
+    }
+
+    // ***************************手搓分布式锁****************************************
+    // 手搓完之后用redison的看门狗机制
+    @RequestMapping("/lock")
+    public void testDelStore() {
+        String lockName = "lock";
+        String uuid = UUID.randomUUID().toString();
+        // 1.上锁
+        redisService.setCacheObjectIfAbsent(lockName, uuid, 60L, TimeUnit.SECONDS);
+
+        // 2.执行代码逻辑
+        try {
+            int store = Integer.valueOf(redisService.getCacheObject("store", String.class));
+            store--;
+            redisService.setCacheObject("store", String.valueOf(store));
+        } catch (Exception e) {
+
+        } finally {
+            // 释放锁（发生异常的时候也要释放锁）, 因为涉及到多个redis操作，
+            // 这里用lua脚本把多个操作变为原子性
+            if (uuid.equals(redisService.getCacheObject("lock", String.class))) {
+                redisService.deleteObject(lockName);
+            }
+        }
+
+    }
 }

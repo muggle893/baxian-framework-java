@@ -16,7 +16,11 @@ spring:
         namespace: frameworkjava-${RUN_ENV}
         server-addr: ${NACOS_ADDR}
         file-extension: yaml
-        shared-configs: share-redis-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+        shared-configs:
+          - share-redis-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+          - share-cache-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+          - share-rabbitmq-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+
 # 这⼀配置⽤于定义应⽤在控制台输出⽇志时所遵循的格式规则
 logging:
   pattern:

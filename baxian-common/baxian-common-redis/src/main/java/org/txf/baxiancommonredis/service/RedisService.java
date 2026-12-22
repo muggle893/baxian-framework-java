@@ -12,6 +12,9 @@ import org.txf.baxiancommoncore.utils.JsonUtil;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 提供Redis基本操作的类
+ */
 @Slf4j
 @Service
 public class RedisService {
