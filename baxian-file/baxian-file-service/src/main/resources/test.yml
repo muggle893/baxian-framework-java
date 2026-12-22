@@ -1,0 +1,22 @@
+server:
+  port: 15892
+
+storage:
+  type: oss
+oss:
+  internal: false                                     # 是否使用内网
+  endpoint: oss-cn-guangzhou.aliyuncs.com             # 外网endpoint
+  intEndpoint: oss-cn-guangzhou-internal.aliyuncs.com # 内网endpoint
+  region: cn-guangzhou                                # 地域
+  accessKeyId:
+  accessKeySecret:
+  bucketName: frameworkjava-devv
+  pathPrefix: folder/
+  expire: 600                                        # 签名设置为 600 秒有效
+  minLen: 0                                         # 文件最小值
+  maxLen: 1073741824                                # 文件最大值 1GB
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
