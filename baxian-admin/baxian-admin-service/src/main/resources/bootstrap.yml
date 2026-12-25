@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: baxian-admin
+  profiles:
+    active: ${RUN_ENV}
+  cloud:
+    nacos:
+      discovery:
+        username: nacos
+        password: baxian@123
+        namespace: frameworkjava-${RUN_ENV}
+        server-addr: ${NACOS_ADDR}
+      config:
+        username: nacos
+        password: baxian@123
+        namespace: frameworkjava-${RUN_ENV}
+        server-addr: ${NACOS_ADDR}
+        file-extension: yaml
+        shared-configs:
+          - share-redis-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+          - share-caffeine-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+          - share-mysql-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+
+# 这⼀配置⽤于定义应⽤在控制台输出⽇志时所遵循的格式规则
+logging:
+  pattern:
+    console: '[%thread] %-5level %logger{36} - %msg%n'
+

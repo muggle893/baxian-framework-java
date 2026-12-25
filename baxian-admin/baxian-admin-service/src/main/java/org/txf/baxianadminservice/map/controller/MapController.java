@@ -1,0 +1,59 @@
+package org.txf.baxianadminservice.map.controller;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.txf.baxianadminapi.api.MapFeignClient;
+import org.txf.baxianadminapi.domain.RegionVO;
+import org.txf.baxianadminservice.map.domain.dto.RegionDTO;
+import org.txf.baxianadminservice.map.service.IMapService;
+import org.txf.baxiancommoncore.utils.BeanCopyUtil;
+import org.txf.baxiancommondomain.domain.R;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+@RestController
+@RequestMapping("/map")
+public class MapController implements MapFeignClient {
+    @Autowired
+    IMapService mapService;
+
+    /**
+     * 获取城市列表
+     * @return
+     */
+    @GetMapping("/city_list")
+    public R<List<RegionVO>> getCityList() {
+        // 1 从数据库中查询全部的城市列表然后返回
+        List<RegionDTO> cityList = mapService.getCityList();
+
+        // 2 把DTO对象转换为VO对象
+        List<RegionVO> regionVOList = new ArrayList<>();
+        cityList.forEach(regionDTO -> {
+            RegionVO regionVO = new RegionVO();
+            BeanUtils.copyProperties(regionDTO, regionVO);
+            regionVOList.add(regionVO);
+        });
+
+        // 3 返回组装好的对象
+        return R.ok(regionVOList);
+    }
+
+    @RequestMapping("/city_pinyin_list")
+    @Override
+    public R<Map<String, List<RegionVO>>> getCityPylist() {
+        Map<String, List<RegionDTO>> cityPylist = mapService.getCityPylist();
+        Map<String, List<RegionVO>> res = new TreeMap<>();
+        for (Map.Entry<String, List<RegionDTO>> entry : cityPylist.entrySet()) {
+            List<RegionDTO> regionDTOList = entry.getValue();
+            List<RegionVO> regionVOList = BeanCopyUtil.copyListProperties(regionDTOList, RegionVO::new);
+            res.put(entry.getKey(), regionVOList);
+        }
+        return R.ok(res);
+    }
+}

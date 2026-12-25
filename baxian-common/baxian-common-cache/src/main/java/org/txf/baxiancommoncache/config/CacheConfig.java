@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 public class CacheConfig {
 
     /**
-     * 初始容量
+     * 初始容量, 表示缓存条目数
      */
     @Value("${caffeine.build.initial-capacity}")
     private Integer initialCapacity;
@@ -25,7 +25,7 @@ public class CacheConfig {
     private Long maximumSize;
 
     /**
-     * 过期时间
+     * 过期时间, 单位为秒
      */
     @Value("${caffeine.build.expire}")
     private Long expire;
