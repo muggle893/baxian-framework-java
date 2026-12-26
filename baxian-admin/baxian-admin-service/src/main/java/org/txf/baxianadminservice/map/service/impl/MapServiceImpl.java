@@ -12,13 +12,12 @@ import org.txf.baxianadminservice.map.domain.entity.Region;
 import org.txf.baxianadminservice.map.mapper.RegionMapper;
 import org.txf.baxianadminservice.map.service.IMapService;
 import org.txf.baxiancommoncache.util.CacheUtil;
+import org.txf.baxiancommoncore.utils.BeanCopyUtil;
 import org.txf.baxiancommonredis.service.RedisService;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * 地图服务实现类
@@ -34,6 +33,60 @@ public class MapServiceImpl implements IMapService {
     @Autowired
     private Cache<String, Object> caffeineCache;
 
+    @Override
+    public List<RegionDTO> getHotCityList() {
+        // 1 从缓存中查找热门城市列表
+        List<RegionDTO> cites = CacheUtil.getL2Cache(redisService, caffeineCache,
+                MapConstants.HOT_CITY_KEY, new TypeReference<List<RegionDTO>>() {
+        });
+        if (cites != null) {
+            return cites;
+        }
+
+        // 2 找不到的话从数据库中找
+        // TODO: 把热门城市的列表硬编码改成配置文件的形式
+        Set<Long> ids = Set.of(1L, 9L, 234L, 236L);
+        List<Region> regions = regionMapper.selectRegionList();
+        regions = regions.stream()
+                .filter(region -> ids.contains(region.getId()))
+                .collect(Collectors.toList());
+
+
+        // 3 转换Bean类型
+        cites = BeanCopyUtil.copyListProperties(regions, RegionDTO::new);
+
+        // 4 存到缓存中
+        CacheUtil.setL2Cache(redisService, caffeineCache,MapConstants.HOT_CITY_KEY, cites, 120L, TimeUnit.MINUTES);
+
+        return cites;
+    }
+
+    @Override
+    public List<RegionDTO> getRegionChild(Long parentId) {
+        String key = MapConstants.REGION_CHILD_KEY_PREFIX + parentId;
+
+        // 1 从缓存中取出父id对应的的子区域信息
+        List<RegionDTO> regionDTOS = CacheUtil.getL2Cache(redisService, caffeineCache, key, new TypeReference<List<RegionDTO>>() {
+        });
+        if (regionDTOS != null) {
+            return regionDTOS;
+        }
+
+        // 2 缓存中查不到就从数据库中查询
+
+        List<Region> regions = regionMapper.selectRegionList();
+        regions = regions.stream()
+                .filter(region -> region.getParentId().equals(parentId))
+                .collect(Collectors.toList());
+
+        // 3 使用bean拷贝对象工具类转换类型
+        regionDTOS = BeanCopyUtil.copyListProperties(regions, RegionDTO::new);
+
+        // 4 把查询到的子区域信息放到缓存中
+        CacheUtil.setL2Cache(redisService, caffeineCache, key, regionDTOS, 120L, TimeUnit.MINUTES);
+
+        return regionDTOS;
+    }
 
     @PostConstruct
     public void initData() {

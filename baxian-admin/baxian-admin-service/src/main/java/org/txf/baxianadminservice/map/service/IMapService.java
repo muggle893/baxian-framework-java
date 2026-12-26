@@ -19,4 +19,17 @@ public interface IMapService {
      * 获取按照A-Z分开的城市列表信息
      */
     Map<String, List<RegionDTO>> getCityPylist();
+
+    /**
+     * 获取子区域
+     * @param parentId  父级区域id
+     * @return
+     */
+    List<RegionDTO> getRegionChild(Long parentId);
+
+    /**
+     * 获取热门城市
+     * @return
+     */
+    List<RegionDTO> getHotCityList();
 }

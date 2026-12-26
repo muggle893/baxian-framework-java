@@ -2,8 +2,7 @@ package org.txf.baxianadminservice.map.controller;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 import org.txf.baxianadminapi.api.MapFeignClient;
 import org.txf.baxianadminapi.domain.RegionVO;
@@ -18,16 +17,26 @@ import java.util.Map;
 import java.util.TreeMap;
 
 @RestController
-@RequestMapping("/map")
+@Validated
 public class MapController implements MapFeignClient {
     @Autowired
     IMapService mapService;
 
     /**
+     * 获取热门城市列表
+     * @return
+     */
+    @Override
+    public R<List<RegionVO>> getHotCityList() {
+        List<RegionDTO> hotCities = mapService.getHotCityList();
+        List<RegionVO> vos =  BeanCopyUtil.copyListProperties(hotCities, RegionVO::new);
+        return R.ok(vos);
+    }
+
+    /**
      * 获取城市列表
      * @return
      */
-    @GetMapping("/city_list")
     public R<List<RegionVO>> getCityList() {
         // 1 从数据库中查询全部的城市列表然后返回
         List<RegionDTO> cityList = mapService.getCityList();
@@ -44,7 +53,6 @@ public class MapController implements MapFeignClient {
         return R.ok(regionVOList);
     }
 
-    @RequestMapping("/city_pinyin_list")
     @Override
     public R<Map<String, List<RegionVO>>> getCityPylist() {
         Map<String, List<RegionDTO>> cityPylist = mapService.getCityPylist();
@@ -55,5 +63,17 @@ public class MapController implements MapFeignClient {
             res.put(entry.getKey(), regionVOList);
         }
         return R.ok(res);
+    }
+
+    /**
+     * 获取子区域信息
+     * @param parentId  父区域id
+     * @return
+     */
+    @Override
+    public R<List<RegionVO>> getRegionChild(Long parentId) {
+        List<RegionDTO> regionChild = mapService.getRegionChild(parentId);
+        List<RegionVO> regionVOList = BeanCopyUtil.copyListProperties(regionChild, RegionVO::new);
+        return R.ok(regionVOList);
     }
 }
