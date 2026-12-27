@@ -22,6 +22,7 @@ http://maven.apache.org/xsd/maven-4.0.0.xsd">
         <module>baxian-gateway</module>
         <module>baxian-common</module>
         <module>baxian-file</module>
+        <module>baxian-admin</module>
     </modules>
     <version>1.0-SNAPSHOT</version>
 

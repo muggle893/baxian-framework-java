@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.txf.baxianadminservice.map.mapper.RegionMapper">
+    <select id="selectRegionList"
+            resultType="org.txf.baxianadminservice.map.domain.entity.Region">
+        SELECT id, code, parent_id, parent_code,
+                    name, full_name, pinyin,
+                    level, longitude, latitude
+        FROM sys_region
+        ORDER BY pinyin;
+    </select>
+</mapper>
