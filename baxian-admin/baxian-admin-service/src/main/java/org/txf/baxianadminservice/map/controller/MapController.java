@@ -5,8 +5,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 import org.txf.baxianadminapi.api.MapFeignClient;
-import org.txf.baxianadminapi.domain.RegionVO;
+import org.txf.baxianadminapi.domain.dto.LocationReqDTO;
+import org.txf.baxianadminapi.domain.dto.PlaceSearchReqDTO;
+import org.txf.baxianadminapi.domain.vo.BasePageVO;
+import org.txf.baxianadminapi.domain.vo.RegionCityVO;
+import org.txf.baxianadminapi.domain.vo.RegionVO;
+import org.txf.baxianadminapi.domain.vo.SearchPoiVO;
+import org.txf.baxianadminservice.map.domain.dto.BasePageDTO;
+import org.txf.baxianadminservice.map.domain.dto.RegionCityDTO;
 import org.txf.baxianadminservice.map.domain.dto.RegionDTO;
+import org.txf.baxianadminservice.map.domain.dto.SearchPoiDTO;
 import org.txf.baxianadminservice.map.service.IMapService;
 import org.txf.baxiancommoncore.utils.BeanCopyUtil;
 import org.txf.baxiancommondomain.domain.R;
@@ -21,6 +29,25 @@ import java.util.TreeMap;
 public class MapController implements MapFeignClient {
     @Autowired
     IMapService mapService;
+
+    @Override
+    public R<RegionCityVO> locateCityByLocation(LocationReqDTO location) {
+        RegionCityDTO regionCityDTO = mapService.getCityByLocation(location);
+        RegionCityVO result = new RegionCityVO();
+        BeanUtils.copyProperties(regionCityDTO,result);
+        return R.ok(result);
+    }
+
+    @Override
+    public R<BasePageVO<SearchPoiVO>> searchSuggestOnMap(PlaceSearchReqDTO placeSearchDTO) {
+        BasePageDTO<SearchPoiDTO> basePageListDTO =
+                mapService.searchSuggestOnMap(placeSearchDTO);
+
+        BasePageVO<SearchPoiVO> result = new BasePageVO<>();
+
+        BeanUtils.copyProperties(basePageListDTO,result);
+        return R.ok(result);
+    }
 
     /**
      * 获取热门城市列表

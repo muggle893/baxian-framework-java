@@ -6,13 +6,17 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.txf.baxianadminapi.domain.dto.LocationReqDTO;
+import org.txf.baxianadminapi.domain.dto.PlaceSearchReqDTO;
 import org.txf.baxianadminservice.map.constant.MapConstants;
-import org.txf.baxianadminservice.map.domain.dto.RegionDTO;
+import org.txf.baxianadminservice.map.domain.dto.*;
 import org.txf.baxianadminservice.map.domain.entity.Region;
 import org.txf.baxianadminservice.map.mapper.RegionMapper;
 import org.txf.baxianadminservice.map.service.IMapService;
+import org.txf.baxianadminservice.map.service.IQQMapService;
 import org.txf.baxiancommoncache.util.CacheUtil;
 import org.txf.baxiancommoncore.utils.BeanCopyUtil;
+import org.txf.baxiancommoncore.utils.PageUtil;
 import org.txf.baxiancommonredis.service.RedisService;
 
 import java.util.*;
@@ -24,6 +28,81 @@ import java.util.stream.Collectors;
  */
 @Service
 public class MapServiceImpl implements IMapService {
+
+    @Autowired
+    IQQMapService qqMapService;
+
+
+    /**
+     * 根据经纬度来定位城市
+     * @param location 经纬度信息
+     * @return 城市信息
+     */
+    @Override
+    public RegionCityDTO getCityByLocation(LocationReqDTO location) {
+        // 1 构建查询腾讯位置服务的⼊参
+        LocationDTO locationDTO = new LocationDTO();
+        BeanUtils.copyProperties(location, locationDTO);
+        RegionCityDTO result = new RegionCityDTO();
+
+
+        // 2 调⽤腾讯位置服务接⼝
+        GeoResultDTO geoResultDTO =
+                qqMapService.getQQMapDistrictByLonLat(locationDTO);
+        if (geoResultDTO != null && geoResultDTO.getResult() != null &&
+                geoResultDTO.getResult().getAd_info() != null) {
+            String cityName = geoResultDTO.getResult().getAd_info().getCity();
+
+            // 3 查缓存
+            List<RegionDTO> cache = CacheUtil.getL2Cache(redisService, caffeineCache,
+                    MapConstants.MAP_CITY_KEY, new TypeReference<List<RegionDTO>>() {});
+            for (RegionDTO sysRegionDTO: cache) {
+                if (sysRegionDTO.getFullName().equals(cityName)) {
+                    BeanUtils.copyProperties(sysRegionDTO, result);
+                    return result;
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 根据地点搜索
+     * @param placeSearchDTO 搜索条件
+     * @return 搜索结果
+     */
+    @Override
+    public BasePageDTO<SearchPoiDTO> searchSuggestOnMap(PlaceSearchReqDTO placeSearchDTO) {
+        // 1 构建查询腾讯位置服务的⼊参
+        SuggestSearchDTO suggestSearchDTO = new SuggestSearchDTO();
+        BeanUtils.copyProperties(placeSearchDTO, suggestSearchDTO);
+        suggestSearchDTO.setPageIndex(placeSearchDTO.getPageNo());
+        suggestSearchDTO.setId(String.valueOf(placeSearchDTO.getId()));
+
+
+        // 2 调⽤地图位置查询接⼝
+        PoiListDTO poiListDTO =
+                qqMapService.searchQQMapPlaceByRegion(suggestSearchDTO);
+
+
+        // 3 做结果对象转换
+        List<PoiDTO> poiDTOList = poiListDTO.getData();
+        BasePageDTO<SearchPoiDTO> result = new BasePageDTO<>();
+        result.setTotals(poiListDTO.getCount());
+        result.setTotalPages(PageUtil.getTotalPages(result.getTotals(),
+                placeSearchDTO.getPageSize()));
+        List<SearchPoiDTO> pageRes = new ArrayList<>();
+        for (PoiDTO poiDTO : poiDTOList) {
+            SearchPoiDTO searchPoiDTO = new SearchPoiDTO();
+            BeanUtils.copyProperties(poiDTO, searchPoiDTO);
+            searchPoiDTO.setLongitude(poiDTO.getLocation().getLng());
+            searchPoiDTO.setLatitude(poiDTO.getLocation().getLat());
+            pageRes.add(searchPoiDTO);
+        }
+        result.setList(pageRes);
+        return result;
+    }
+
     @Autowired
     private RegionMapper regionMapper;
 

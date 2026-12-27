@@ -1,4 +1,4 @@
-package org.txf.baxianadminapi.domain;
+package org.txf.baxianadminapi.domain.vo;
 
 import lombok.Data;
 
